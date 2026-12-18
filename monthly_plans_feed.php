@@ -7,7 +7,8 @@
 
   $mysqli = new mysqli($host, $usernm, $passwd, $dbname, $port);
   if($mysqli->connect_error) {
-    die("Connect Error (" . $mysqli->connect_errno . ")" . $mysqli->connect_error);
+    http_response_code(500);
+      die('Database connection failed');
   }
 
   $plan_metadata_query = "SELECT COUNT(*),plans.name, plans.cost FROM sales INNER JOIN plans ON sales.id=plans.id GROUP BY sales.id";

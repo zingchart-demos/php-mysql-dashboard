@@ -21,7 +21,8 @@
     // Connect to the database
     $mysqli = new mysqli($host, $usernm, $passwd, $dbname, $port);
     if($mysqli->connect_error) {
-      die("Connect Error (" . $mysqli->connect_errno . ")" . $mysqli->connect_error);
+      http_response_code(500);
+      die('Database connection failed');
     }
 
     // Run the query

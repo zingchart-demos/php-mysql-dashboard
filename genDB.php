@@ -1,4 +1,9 @@
 <?php
+    // This script writes to the database, so only allow it from the local machine.
+    if (PHP_SAPI !== 'cli' && !in_array($_SERVER['REMOTE_ADDR'], ['127.0.0.1', '::1'], true)) {
+        http_response_code(403);
+        die('Forbidden');
+    }
     // Database configuration
     $host = "127.0.0.1";
     $port = 3307;
@@ -18,7 +23,8 @@
     // Now what we want to do is to randomly generate each piece of the date string: Month, Day, and Year
     $conn = new mysqli($host, $usernm, $passwd, $dbname, $port);
 	    if($conn->connect_error) {
-        die('Connect Error:' . $conn->conect_error);
+        http_response_code(500);
+        die('Database connection failed');
     }
     echo "Connection successfull";
 
@@ -126,5 +132,5 @@
 
     $conn->close();
 
-    header('Location: http://examples.zingchart.com/dashboards/php/index.html');
+    header('Location: index.html');
 ?>

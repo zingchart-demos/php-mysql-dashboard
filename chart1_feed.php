@@ -14,11 +14,12 @@
     // // Connect to the database
      $mysqli = new mysqli($host, $usernm, $passwd, $dbname, $port);
      if($mysqli->connect_error) {
-       die('Connect Error (' . $mysqli->connect_errno . ')' . $mysqli->connect_error);
+       http_response_code(500);
+       die('Database connection failed');
      }
 
      if (strcmp($plan, "all") !== 0) {
-         $query = "SELECT COUNT(*), sales.date, plans.cost FROM sales INNER JOIN plans ON sales.id=plans.id WHERE plans.name='".$plan."' GROUP BY sales.date ORDER BY sales.date";
+         $query = "SELECT COUNT(*), sales.date, plans.cost FROM sales INNER JOIN plans ON sales.id=plans.id WHERE plans.name=? GROUP BY sales.date, plans.cost ORDER BY sales.date";
          $dates = []; // Array to hold our date-values/x-axis-labels
          $prices = []; // Array to hold our price/series values
          $quantitySold = []; // Array to hold 
@@ -27,7 +28,11 @@
          $maxRevenue = -1;// Float that will hold the maximum revenue for any given day
        
          // Run the query
-         if ($result = $mysqli->query($query)) {
+         // Prepared statement: $plan comes from the query string and must never be concatenated into SQL
+         $stmt = $mysqli->prepare($query);
+         $stmt->bind_param("s", $plan);
+         $stmt->execute();
+         if ($result = $stmt->get_result()) {
 
              /* Fetch the result row as a numeric array */
              while( $row = $result->fetch_array(MYSQLI_NUM)){

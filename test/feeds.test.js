@@ -100,3 +100,12 @@ test('chart1_feed.php?plan=all has unique dates and sums to total revenue', asyn
   const sum = all.series.reduce((a, b) => a + b, 0);
   assert.ok(Math.abs(sum - monthly.sumTotal) < 0.01, `series sums to ${sum}, expected ${monthly.sumTotal}`);
 });
+
+test('chart1_feed.php is not vulnerable to SQL injection via plan', async () => {
+  for (const payload of ["x' OR '1'='1", "personal' --", "x' UNION SELECT 1,2,3 -- "]) {
+    const { res, text } = await get('/chart1_feed.php?plan=' + encodeURIComponent(payload));
+    assert.doesNotMatch(text, /Fatal error|SQL syntax/, 'error leaked for ' + payload);
+    const d = JSON.parse(text);
+    assert.equal(d.series.length, 0, 'payload returned rows: ' + payload);
+  }
+});
