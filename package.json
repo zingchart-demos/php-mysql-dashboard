@@ -5,7 +5,11 @@
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "php -S localhost:8000",
+    "db:start": "scripts/db.sh start",
+    "db:stop": "scripts/db.sh stop",
+    "db:init": "scripts/db.sh init",
+    "db:status": "scripts/db.sh status"
   },
   "keywords": [],
   "author": "",

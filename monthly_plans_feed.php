@@ -1,6 +1,6 @@
 <?php
-	$host = "172.0.0.1";
-    $port = 3306;
+	$host = "127.0.0.1";
+    $port = 3307;
     $usernm = "root";
     $passwd = "";
     $dbname = "mydb";
@@ -35,11 +35,11 @@
   }
 
   $data = array(
-		names => $planNames,
-		salesCounts => $salesCounts,
-		prices => $planCosts,
-		totalRevenues => $totalRevenues,
-		sumTotal => $sumTotal
+		'names' => $planNames,
+		'salesCounts' => $salesCounts,
+		'prices' => $planCosts,
+		'totalRevenues' => $totalRevenues,
+		'sumTotal' => $sumTotal
   );
 
    echo json_encode($data);

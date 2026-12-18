@@ -1,4 +1,37 @@
 # Building a Bootstrap Dashboard in 4 steps
+
+## Running it locally
+
+Requirements: PHP 8 with the `mysqli` extension, and MySQL.
+
+### Quick start
+```
+npm run db:start    # start MySQL on 127.0.0.1:3307
+npm run db:init     # load schema.sql (first time only; recreates the tables)
+npm start           # PHP server on http://localhost:8000
+```
+Then open `http://localhost:8000/genDB.php` once to generate sales data, and `http://localhost:8000/index.html` for the dashboard.
+
+| Command | What it does |
+| --- | --- |
+| `npm run db:start` | Starts MySQL on port 3307 (no-op if already running) |
+| `npm run db:init` | Starts MySQL if needed and loads [schema.sql](schema.sql) |
+| `npm run db:status` | Reports whether MySQL is running |
+| `npm run db:stop` | Shuts MySQL down cleanly; data is kept on disk |
+
+The script is [scripts/db.sh](scripts/db.sh). It expects Homebrew MySQL (`brew install mysql`) and uses the default Homebrew data directory.
+
+### Details
+- `schema.sql` creates a `mydb` database with `plans` and `sales` tables and seeds five plans. **It drops and recreates both tables**, so only run it against a database you are happy to reset.
+- Port 3307 is used so it doesn't clash with anything on 3306 (for example a Cloud SQL proxy). The PHP files (`chart1_feed.php`, `chart_plans.php`, `genDB.php`, `monthly_plans_feed.php`) connect to `127.0.0.1:3307` as `root` with no password. That is fine for local development only.
+- `genDB.php` inserts random sales for plans 1-5 and then redirects. Loading it again adds more rows; to start over, run `npm run db:init`.
+- The database does not survive a reboot as a running process; run `npm run db:start` again.
+
+### Troubleshooting
+- **Dashboard loads but is empty:** open `http://localhost:8000/monthly_plans_feed.php`. A PHP or "Access denied" error means the host, port or credentials in the PHP files don't match your MySQL; JSON with empty arrays means you haven't run `genDB.php`.
+- **Check the data:** `mysql -u root -h 127.0.0.1 -P 3307 mydb -e "select count(*) from sales"`
+
+---
 ### 1. Construct the Database Tables
 
 The first step in making a dashboard is to create your tables in MySQL that will organize your data coherently. 

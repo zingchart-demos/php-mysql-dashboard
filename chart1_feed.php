@@ -1,12 +1,12 @@
 <?php
     // Database configuration
-    $host = "172.0.0.1";
-    $port = 3306;
+    $host = "127.0.0.1";
+    $port = 3307;
     $usernm = "root";
     $passwd = "";
     $dbname = "mydb";
 
-     $plan = $_GET["plan"] ? $_GET["plan"] : "personal";
+     $plan = isset($_GET["plan"]) ? $_GET["plan"] : "personal";
 
      $response = array();
      $milliConversion = 1000;
@@ -43,9 +43,9 @@
              $result->close();
              $seriesData = array_map(NULL, $dates, $revenue);
              $response = array(
-                 series => $revenue,
-                 dates => $dates,
-                 maxRevenue => $maxRevenue
+                 'series' => $revenue,
+                 'dates' => $dates,
+                 'maxRevenue' => $maxRevenue
              );
          }
          echo json_encode($response);
@@ -93,9 +93,9 @@
         }
 
         $response = array(
-            series => $seriesData,
-            dates => $seriesDates,
-            maxRevenue => $maxRevenue
+            'series' => $seriesData,
+            'dates' => $seriesDates,
+            'maxRevenue' => $maxRevenue
         );
 
         echo json_encode($response);
