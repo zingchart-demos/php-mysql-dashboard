@@ -68,19 +68,14 @@
 
          // Now that we have ALL THE DATA, we need to cluster them into like pieces, namely on matching dates
          $seriesData = [];
-         $currentDate = $dates[0];
-         $seriesDates = [$currentDate];
-         $sum = $costs[0];
-
-         //echo "$seriesDates";
-        for ($i = 1; $i < count($dates); $i++) {
-            if ($dates[$i] <= $currentDate) {
-                $sum += $costs[$i];
+         $seriesDates = [];
+         for ($i = 0; $i < count($dates); $i++) {
+            $last = count($seriesDates) - 1;
+            if ($last >= 0 && $seriesDates[$last] == $dates[$i]) {
+                $seriesData[$last] += $costs[$i];
             } else {
-                array_push($seriesData, $sum);
-                array_push($seriesDates, $currentDate);
-                $currentDate = $dates[$i];
-                $sum = 0;
+                array_push($seriesDates, $dates[$i]);
+                array_push($seriesData, $costs[$i]);
             }
         }
 
